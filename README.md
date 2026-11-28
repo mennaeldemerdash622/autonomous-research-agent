@@ -34,7 +34,7 @@ The agent chooses its own tools and number of steps. The user only provides the 
 1. The agent receives the question and a system prompt that includes today's date and the research rules.
 2. It breaks a broad question into focused queries and selects the most suitable tool.
 3. The tool runs and its output is trimmed to a safe size before returning to the model.
-4. The agent opens at least one promising source with `read_web_sources` to verify facts, dates, and figures.
+4. After a web search, the prompt asks the agent to open a promising result with `read_web_sources` and check facts, dates, and figures.
 5. It repeats until it has enough evidence, up to 40 steps.
 6. It writes the final report: executive summary, key findings, limitations, and references.
 
@@ -59,8 +59,8 @@ The pattern is ReAct (Reasoning + Acting). Tool errors are returned to the model
 | Query expansion | Replaces one vague search with focused searches. | Prompt instructs the agent to split broad questions and add exact names and dates. |
 | Source verification | Confirms facts on the original page. | Fourth tool plus a mandatory verification step in the prompt. |
 | Evidence rules | Keeps reports grounded in retrieved material. | Cite only retrieved links, never invent titles, IDs, dates, or statistics, and mark unseen prices as "not stated". |
-| Token-budget guard | Prevents long pages from exceeding rate limits. | Every tool output is truncated by a `limit_output` wrapper; web search returns the top three results. |
-| Resilience | Keeps long runs from failing. | `max_retries=6`, tool-error handling, and a 40-step limit. |
+| Token-budget guard | Reduces the amount of retrieved text sent to the model. | Every tool output is truncated by a `limit_output` wrapper; web search returns the top three results. |
+| Resilience | Retries supported API failures and limits the length of a run. | `max_retries=6`, tool-error handling, and a 40-step limit. |
 | Clean output | Displays prices and reasoning-model output correctly. | Dollar signs are escaped and `<think>` blocks are removed from the report. |
 
 ## 6. Project Structure
@@ -79,14 +79,15 @@ The notebook is organised in eight steps: install, API keys, model selection, to
 
 1. Open the notebook with the badge above.
 2. In **Secrets**, add `GROQ_API_KEY` and `TAVILY_API_KEY` and enable notebook access.
-3. Run the cells from top to bottom.
+3. Run the setup cells in Steps 1–7, then run one demo cell in Step 8.
+4. To reproduce the model comparison, run the comparison cell in Step 8 with `RUN_COMPARISON = True`. It makes separate API calls for all three models.
 
 **Local**
 
 ```bash
 git clone https://github.com/mennaeldemerdash622/autonomous-research-agent.git
 cd autonomous-research-agent
-pip install -r requirements.txt
+python -m pip install -r requirements.txt notebook
 export GROQ_API_KEY="your-groq-key"
 export TAVILY_API_KEY="your-tavily-key"
 jupyter notebook research_agent_workshop.ipynb
@@ -112,7 +113,7 @@ All three models answered the same question: "What is Gemini 4 Carbon and what i
 | Report style | Structured table with source references | Concise feature and evidence table | Detailed sections with per-claim attribution |
 | Runtime errors | None | None | None |
 
-Each model was run once, so the results are indicative rather than a benchmark. Reports cite the sources the agent retrieved; for decisions that matter, open the linked sources and confirm key figures and dates. Free-tier APIs enforce per-minute token limits, so the comparison cell waits 60 seconds between models.
+Each model was run once on the same question. The table describes those saved runs. The comparison does not measure accuracy or latency across a benchmark. Reports cite the sources the agent retrieved; for decisions that matter, open the linked sources and confirm key figures and dates. Free-tier APIs enforce per-minute token limits, so the comparison cell waits 60 seconds between models.
 
 ## 9. Future Work
 
