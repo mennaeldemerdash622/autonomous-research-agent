@@ -1,0 +1,10 @@
+langchain
+langchain-core
+langchain-groq
+langchain-community
+langchain-tavily
+langgraph
+groq
+wikipedia
+arxiv<4
+ipython
